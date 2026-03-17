@@ -1,315 +1,260 @@
 import React, { useState } from 'react';
-import { Menu, X, Instagram, Mail, Phone, ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Dna, Globe, Cpu, TrendingUp, BookOpen, 
+  ArrowRight, Github, Linkedin, Mail, ExternalLink, 
+  Layers, Beaker, Zap, Shield
+} from 'lucide-react';
 
-const App = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  // Brand Colors Configuration
-  // using hex code for a rich, luxury brown: #5D4037
-  const brandColors = {
-    brown: 'text-[#5D4037]',
-    bgBrown: 'bg-[#5D4037]',
-    hoverBrown: 'hover:bg-[#4E342E]',
-    borderBrown: 'border-[#5D4037]',
-  };
-
-  // Smooth scroll handler
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
+// --- INLINE GLOBAL CSS ---
+const GlobalStyles = () => (
+  <style dangerouslySetInnerHTML={{ __html: `
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap');
+    
+    :root {
+      --bg: #050505;
+      --accent: #10b981; /* Emerald 500 */
+      --secondary: #3b82f6; /* Blue 500 */
     }
-  };
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: white;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 40vw;
+      height: 40vw;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, rgba(5, 5, 5, 0) 70%);
+      filter: blur(60px);
+      z-index: -1;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+  `}} />
+);
+
+// --- COMPONENTS ---
+
+const Navbar = () => (
+  <nav className="fixed top-0 w-full z-50 px-6 py-5 flex justify-between items-center glass">
+    <div className="text-xl font-bold tracking-tighter uppercase">
+      Toyin<span className="text-emerald-500">.Ishola</span>
+    </div>
+    <div className="hidden md:flex space-x-8 text-xs font-bold uppercase tracking-widest text-gray-400">
+      <a href="#about" className="hover:text-emerald-400 transition-colors">About</a>
+      <a href="#research" className="hover:text-emerald-400 transition-colors">Research</a>
+      <a href="#fintech" className="hover:text-emerald-400 transition-colors">FinTech Lab</a>
+      <a href="#contact" className="hover:text-emerald-400 transition-colors">Contact</a>
+    </div>
+    <button className="bg-white text-black px-5 py-2 rounded-full text-xs font-black hover:bg-emerald-500 hover:text-white transition-all">
+      COLLABORATE
+    </button>
+  </nav>
+);
+
+const Hero = () => (
+  <section className="relative min-h-screen flex items-center justify-center pt-20">
+    <div className="hero-glow" style={{ top: '-10%', left: '10%' }} />
+    <div className="hero-glow" style={{ bottom: '0%', right: '0%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, rgba(5, 5, 5, 0) 70%)' }} />
+    
+    <div className="container mx-auto px-6 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+      >
+        <div className="inline-flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-full mb-8">
+          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+          <span className="text-emerald-400 text-[10px] font-black uppercase tracking-[0.2em]">Available for Innovation 2024</span>
+        </div>
+        
+        <h1 className="text-6xl md:text-9xl font-black mb-8 tracking-tighter leading-[0.9]">
+          RESEARCH.<br />
+          <span className="text-transparent" style={{ WebkitTextStroke: '1px rgba(255,255,255,0.3)' }}>INNOVATION.</span><br />
+          IMPACT.
+        </h1>
+        
+        <p className="max-w-2xl mx-auto text-gray-400 text-lg md:text-xl mb-12 font-light leading-relaxed">
+          Bridging the gap between academic research in <span className="text-white">Bioinformatics</span> and 
+          disruptive <span className="text-white">FinTech ecosystems</span>. 
+        </p>
+
+        <div className="flex flex-col md:flex-row justify-center items-center gap-6">
+          <button className="w-full md:w-auto px-10 py-5 bg-emerald-600 rounded-xl font-bold flex items-center justify-center hover:bg-emerald-500 transition-all group">
+            View Research <ArrowRight className="ml-2 group-hover:translate-x-2 transition-transform" />
+          </button>
+          <button className="w-full md:w-auto px-10 py-5 glass rounded-xl font-bold hover:bg-white/10 transition-all">
+            The FinTech Lab
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  </section>
+);
+
+const SectionHeading = ({ subtitle, title }) => (
+  <div className="mb-16">
+    <span className="text-emerald-500 font-black text-xs uppercase tracking-[0.3em]">{subtitle}</span>
+    <h2 className="text-4xl md:text-5xl font-bold mt-2">{title}</h2>
+  </div>
+);
+
+const ResearchSection = () => {
+  const papers = [
+    { title: "Phytoremediation of Contaminants", tag: "Env Science", icon: <Globe size={24} /> },
+    { title: "Bioinformatics in Public Health", tag: "Health", icon: <Dna size={24} /> },
+    { title: "Digital Ajo: Modernizing Savings", tag: "FinTech", icon: <TrendingUp size={24} /> },
+  ];
 
   return (
-    <div className="font-sans text-gray-800 bg-white selection:bg-[#5D4037] selection:text-white">
-      
-      {/* --- NAVIGATION --- */}
-      <nav className="fixed w-full z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            {/* Logo */}
-            <div className="flex-shrink-0 cursor-pointer" onClick={() => scrollToSection('home')}>
-              <h1 className={`text-2xl font-serif tracking-widest font-bold ${brandColors.brown}`}>
-                CUTSBYLIMA
-              </h1>
-            </div>
-
-            {/* Desktop Menu */}
-            <div className="hidden md:flex space-x-8">
-              {['Home', 'Services', 'About', 'Portfolio', 'Contact'].map((item) => (
-                <button
-                  key={item}
-                  onClick={() => scrollToSection(item.toLowerCase())}
-                  className={`text-sm uppercase tracking-widest hover:${brandColors.brown} transition-colors duration-300`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center">
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className={brandColors.brown}>
-                {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown */}
-        {isMenuOpen && (
-          <div className="md:hidden bg-white absolute w-full border-b border-gray-100 shadow-lg">
-            <div className="px-4 pt-2 pb-6 space-y-2">
-              {['Home', 'Services', 'About', 'Portfolio', 'Contact'].map((item) => (
-                <button
-                  key={item}
-                  onClick={() => scrollToSection(item.toLowerCase())}
-                  className="block w-full text-left px-3 py-3 text-base font-medium hover:bg-gray-50 uppercase tracking-wide"
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </nav>
-
-      {/* --- HERO SECTION --- */}
-      <section id="home" className="relative h-screen flex items-center justify-center text-center px-4">
-        {/* Background Image Placeholder - Replace 'url' with your actual bridal image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center z-0"
-          style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&q=80")' }} 
-        >
-          <div className="absolute inset-0 bg-black/40"></div> {/* Dark Overlay */}
-        </div>
-
-        <div className="relative z-10 text-white max-w-4xl mx-auto mt-16">
-          <h2 className="text-sm md:text-base uppercase tracking-[0.3em] mb-4">Bridal & Couture</h2>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif mb-6 leading-tight">
-            Timeless Elegance.<br />Modern Artistry.
-          </h1>
-          <p className="text-lg md:text-xl font-light mb-10 text-gray-200 max-w-2xl mx-auto">
-            We create exquisite bridal gowns and couture pieces designed to celebrate your style, your story, and your unforgettable moments.
-          </p>
-          <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <button 
-              onClick={() => scrollToSection('contact')}
-              className={`${brandColors.bgBrown} text-white px-8 py-4 uppercase tracking-widest text-sm hover:opacity-90 transition-all`}
+    <section id="research" className="py-24">
+      <div className="container mx-auto px-6">
+        <SectionHeading subtitle="Academic Archive" title="Selected Publications" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {papers.map((p, i) => (
+            <motion.div 
+              key={i}
+              whileHover={{ y: -10 }}
+              className="p-10 rounded-3xl glass hover:border-emerald-500/50 transition-all cursor-pointer group"
             >
-              Book a Fitting
-            </button>
-            <button 
-              onClick={() => scrollToSection('portfolio')}
-              className="bg-transparent border border-white text-white px-8 py-4 uppercase tracking-widest text-sm hover:bg-white hover:text-[#5D4037] transition-all"
-            >
-              Explore Collections
-            </button>
-          </div>
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-8 group-hover:bg-emerald-500 group-hover:text-black transition-all">
+                {p.icon}
+              </div>
+              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{p.tag}</span>
+              <h3 className="text-2xl font-bold mt-4 mb-8 leading-tight">{p.title}</h3>
+              <div className="flex items-center text-xs font-bold text-emerald-400 group-hover:translate-x-2 transition-transform">
+                READ ABSTRACT <ArrowRight size={14} className="ml-2" />
+              </div>
+            </motion.div>
+          ))}
         </div>
-      </section>
-
-      {/* --- SERVICES SECTION --- */}
-      <section id="services" className="py-20 md:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className={`text-3xl md:text-4xl font-serif mb-4 ${brandColors.brown}`}>What We Offer</h2>
-            <div className={`w-20 h-0.5 mx-auto ${brandColors.bgBrown}`}></div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              { title: "Bridal Couture", desc: "Custom-made wedding gowns tailored to your silhouette, crafted with luxury fabrics and precision artistry." },
-              { title: "Evening & Red Carpet", desc: "Statement pieces for galas, award nights, and celebrations where you must stand out." },
-              { title: "Traditional & Aso-Oke", desc: "Cultural elegance crafted with modern finesse. Yoruba, Igbo, Hausa, and more." },
-              { title: "Ready-to-Wear", desc: "Limited-edition outfits designed for women who love refined luxury." }
-            ].map((service, index) => (
-              <div key={index} className="p-8 border border-gray-100 hover:shadow-xl transition-shadow duration-300 group">
-                <h3 className={`text-xl font-serif mb-4 group-hover:${brandColors.brown}`}>{service.title}</h3>
-                <p className="text-gray-600 leading-relaxed text-sm">{service.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* --- ABOUT SECTION --- */}
-      <section id="about" className="py-20 bg-[#F9F7F5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center gap-12">
-            {/* Image Placeholder */}
-            <div className="w-full md:w-1/2 h-[500px] bg-gray-300 relative overflow-hidden">
-               <img 
-                 src="https://images.unsplash.com/photo-1585419430129-23f2762b9f3d?auto=format&fit=crop&q=80" 
-                 alt="Tailoring" 
-                 className="w-full h-full object-cover"
-               />
-            </div>
-            
-            <div className="w-full md:w-1/2">
-              <h4 className="uppercase tracking-widest text-sm text-gray-500 mb-2">The Brand</h4>
-              <h2 className={`text-3xl md:text-5xl font-serif mb-6 ${brandColors.brown}`}>Meet The Creative Director</h2>
-              <p className="text-gray-600 mb-6 leading-relaxed">
-                CutsbyLima was born from a passion for artistry, femininity, and the beauty of intentional design. 
-                From sketching gowns as a young girl to creating bespoke masterpieces for brides, we believe fashion should do more than dress — it should transform.
-              </p>
-              <ul className="space-y-3 mb-8 text-gray-700">
-                {['Timeless Luxury', 'Handcrafted Details', 'Modern Silhouettes'].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <ChevronRight size={16} className={brandColors.brown} /> {item}
-                  </li>
-                ))}
-              </ul>
-              <button onClick={() => scrollToSection('contact')} className={`border-b-2 ${brandColors.borderBrown} ${brandColors.brown} pb-1 uppercase tracking-widest text-sm hover:opacity-70`}>
-                Start Your Journey
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- PORTFOLIO / LOOKBOOK --- */}
-      <section id="portfolio" className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className={`text-3xl md:text-4xl font-serif mb-4 ${brandColors.brown}`}>Luxury Craftsmanship</h2>
-            <p className="text-gray-500">A glimpse into our world.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Project 1 */}
-            <div className="group relative h-[500px] overflow-hidden cursor-pointer">
-              <img src="https://images.unsplash.com/photo-1596451190630-186aff535bf2?auto=format&fit=crop&q=80" alt="Bridal" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors"></div>
-              <div className="absolute bottom-8 left-8 text-white">
-                <p className="uppercase tracking-widest text-xs mb-2">Bridal</p>
-                <h3 className="text-2xl font-serif">The Serene Bride</h3>
-              </div>
-            </div>
-
-            {/* Project 2 */}
-            <div className="group relative h-[500px] overflow-hidden cursor-pointer">
-              <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&q=80" alt="Evening" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors"></div>
-              <div className="absolute bottom-8 left-8 text-white">
-                <p className="uppercase tracking-widest text-xs mb-2">Couture</p>
-                <h3 className="text-2xl font-serif">Red Carpet Gold</h3>
-              </div>
-            </div>
-
-            {/* Project 3 */}
-            <div className="group relative h-[500px] overflow-hidden cursor-pointer">
-              <img src="https://images.unsplash.com/photo-1617112836279-56363071f021?auto=format&fit=crop&q=80" alt="Traditional" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors"></div>
-              <div className="absolute bottom-8 left-8 text-white">
-                <p className="uppercase tracking-widest text-xs mb-2">Traditional</p>
-                <h3 className="text-2xl font-serif">Royal Aso-Oke</h3>
-              </div>
-            </div>
-          </div>
-          
-          <div className="text-center mt-12">
-            <a 
-              href="https://instagram.com/cutsbylima" 
-              target="_blank" 
-              rel="noreferrer"
-              className={`inline-flex items-center gap-2 ${brandColors.brown} uppercase tracking-widest text-sm hover:underline`}
-            >
-              <Instagram size={18} /> View More on Instagram
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* --- CONTACT SECTION --- */}
-      <section id="contact" className={`py-20 ${brandColors.bgBrown} text-white`}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-serif mb-4">Book a Fitting</h2>
-            <p className="text-white/80">Ready to create something special? Let's talk.</p>
-          </div>
-
-          <div className="bg-white text-gray-800 p-8 md:p-12 shadow-2xl rounded-sm">
-            <form className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs uppercase tracking-widest text-gray-500 mb-2">Name</label>
-                  <input type="text" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-[#5D4037] transition-colors" placeholder="Your Name" />
-                </div>
-                <div>
-                  <label className="block text-xs uppercase tracking-widest text-gray-500 mb-2">Event Date</label>
-                  <input type="date" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-[#5D4037] transition-colors" />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-gray-500 mb-2">Email Address</label>
-                <input type="email" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-[#5D4037] transition-colors" placeholder="email@example.com" />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-gray-500 mb-2">What are you looking for?</label>
-                <select className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-[#5D4037] bg-white">
-                  <option>Bridal Couture</option>
-                  <option>Evening / Red Carpet</option>
-                  <option>Traditional / Aso-Oke</option>
-                  <option>Ready-to-Wear</option>
-                  <option>Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-gray-500 mb-2">Tell us about your vision</label>
-                <textarea rows="4" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-[#5D4037] transition-colors" placeholder="Describe your dream outfit..."></textarea>
-              </div>
-
-              <button className={`w-full ${brandColors.bgBrown} text-white py-4 uppercase tracking-widest hover:opacity-90 transition-all mt-4`}>
-                Send Request
-              </button>
-            </form>
-          </div>
-
-          {/* Contact Details */}
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="flex flex-col items-center">
-              <div className="bg-white/10 p-4 rounded-full mb-4">
-                <Phone className="text-white" size={24} />
-              </div>
-              <p className="text-sm uppercase tracking-widest opacity-60 mb-1">Phone / WhatsApp</p>
-              <p className="text-lg font-serif">0906 484 9795</p>
-            </div>
-            
-            <div className="flex flex-col items-center">
-              <div className="bg-white/10 p-4 rounded-full mb-4">
-                <Mail className="text-white" size={24} />
-              </div>
-              <p className="text-sm uppercase tracking-widest opacity-60 mb-1">Email</p>
-              <p className="text-lg font-serif">harandre29@gmail.com</p>
-            </div>
-
-            <div className="flex flex-col items-center">
-              <a href="https://instagram.com/cutsbylima" target="_blank" rel="noreferrer" className="flex flex-col items-center group">
-                <div className="bg-white/10 p-4 rounded-full mb-4 group-hover:bg-white group-hover:text-[#5D4037] transition-colors">
-                  <Instagram size={24} />
-                </div>
-                <p className="text-sm uppercase tracking-widest opacity-60 mb-1">Instagram</p>
-                <p className="text-lg font-serif">@cutsbylima</p>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- FOOTER --- */}
-      <footer className="bg-[#4E342E] text-white/40 py-8 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">© {new Date().getFullYear()} CutsbyLima. All rights reserved.</p>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </section>
   );
 };
 
-export default App;
+const FinTechLab = () => (
+  <section id="fintech" className="py-24 relative overflow-hidden">
+    <div className="container mx-auto px-6">
+      <div className="p-12 md:p-20 rounded-[40px] bg-gradient-to-br from-zinc-900 to-black border border-white/5 relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-10 opacity-10">
+          <Layers size={200} />
+        </div>
+        
+        <div className="relative z-10 max-w-3xl">
+          <SectionHeading subtitle="Innovation Lab" title="The Future of Financial Tools" />
+          <p className="text-gray-400 text-lg mb-12">
+            Currently developing high-impact tools for the digital economy. From automated research fetchers 
+            to peer-to-peer contribution systems.
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <div className="space-y-4">
+              <div className="text-blue-500 flex items-center space-x-2">
+                <Shield size={20} /> <span className="text-xs font-bold uppercase tracking-widest">Live Concept</span>
+              </div>
+              <h4 className="text-xl font-bold italic">Anonymous VoiceShare</h4>
+              <p className="text-gray-500 text-sm">A secure WordPress plugin for untraceable feedback and whistleblowing.</p>
+            </div>
+            <div className="space-y-4">
+              <div className="text-emerald-500 flex items-center space-x-2">
+                <Beaker size={20} /> <span className="text-xs font-bold uppercase tracking-widest">In Development</span>
+              </div>
+              <h4 className="text-xl font-bold italic">Scholarly PDF AI</h4>
+              <p className="text-gray-500 text-sm">LLM-powered tool to automate academic resource discovery.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+const Footer = () => (
+  <footer id="contact" className="py-20 border-t border-white/5 mt-20">
+    <div className="container mx-auto px-6 text-center">
+      <h2 className="text-4xl font-bold mb-8 italic">Let's build the future together.</h2>
+      <div className="flex justify-center space-x-8 mb-12">
+        <a href="#" className="p-4 glass rounded-full hover:text-emerald-500 transition-colors"><Github /></a>
+        <a href="#" className="p-4 glass rounded-full hover:text-emerald-500 transition-colors"><Linkedin /></a>
+        <a href="#" className="p-4 glass rounded-full hover:text-emerald-500 transition-colors"><Mail /></a>
+      </div>
+      <p className="text-gray-600 text-xs tracking-[0.4em] uppercase font-bold">Oluwatoyin Ishola • 2024</p>
+    </div>
+  </footer>
+);
+
+// --- MAIN APP ---
+export default function App() {
+  return (
+    <div className="min-h-screen">
+      <GlobalStyles />
+      <Navbar />
+      
+      <main>
+        <Hero />
+        
+        {/* Bio Section */}
+        <section id="about" className="py-24 glass">
+          <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+            <div className="relative">
+              <div className="w-full aspect-square rounded-[60px] bg-emerald-950/30 border border-emerald-500/20 flex items-center justify-center">
+                <Dna size={120} className="text-emerald-500 opacity-20" />
+              </div>
+              <div className="absolute -bottom-6 -right-6 p-8 glass rounded-3xl">
+                <div className="text-4xl font-black text-white">04+</div>
+                <div className="text-[10px] text-emerald-500 font-bold uppercase">Years Excellence</div>
+              </div>
+            </div>
+            <div>
+              <SectionHeading subtitle="Profile" title="Researcher. Developer. Storyteller." />
+              <p className="text-gray-400 leading-loose mb-8">
+                With a foundation in Environmental Science from Kaduna State University and a career 
+                built on digital transformation, I specialize in multidisciplinary problem-solving. 
+                Whether as an Editor-in-Chief or an SDG Ambassador, my focus remains the same: 
+                using technology to amplify human impact.
+              </p>
+              <button className="flex items-center font-bold text-sm border-b-2 border-emerald-500 pb-2 hover:text-emerald-500 transition-all">
+                DOWNLOAD FULL CV <ExternalLink size={16} className="ml-2" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <ResearchSection />
+        
+        <FinTechLab />
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
